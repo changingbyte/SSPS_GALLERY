@@ -51,11 +51,16 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
       ),
       body: Center(
-        child: Image(
-          image: NetworkImage("https://photoappchangingbyte.s3.ap-south-1.amazonaws.com/app/SSPSGALLERY/intro/splash.png"),
+        child: Image.network(
+          "https://photoappchangingbyte.s3.ap-south-1.amazonaws.com/app/SSPSGALLERY/intro/splash.png",
           fit: BoxFit.cover,
           height: size.height,
           width: size.width,
+          errorBuilder: (_, __, ___) => Container(
+            color: Colors.grey.shade300,
+            height: size.height,
+            width: size.width,
+          ),
         ),
       ),
     );

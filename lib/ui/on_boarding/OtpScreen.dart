@@ -51,11 +51,18 @@ class _OtpScreenState extends State<OtpScreen> {
     return SafeArea(
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        body: Container(
-          alignment: Alignment.bottomCenter,
-          decoration:
-              BoxDecoration(image: DecorationImage(image: NetworkImage(appData.appGif!), fit: BoxFit.cover)),
-          child: Container(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: Image.network(
+                appData.appGif ?? '',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
+              ),
+            ),
+            Container(
+              alignment: Alignment.bottomCenter,
+              child: Container(
             height: size.height / 1.37,
             decoration: BoxDecoration(
                 color: Colors.white,
@@ -128,6 +135,8 @@ class _OtpScreenState extends State<OtpScreen> {
               ],
             ),
           ),
+        ),
+          ],
         ),
       ),
     );

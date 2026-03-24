@@ -17,6 +17,7 @@ import 'package:sms_autofill/sms_autofill.dart';
 import '../../controllers/OnBoardingController.dart';
 import '../../helper/PreferenceHelper.dart';
 import '../../models/AppDataResponse.dart';
+import '../../models/MobileNumberResponse.dart';
 import '../../utils/FieldValidator.dart';
 import '../../widgets/TextFormInputField.dart';
 import '../../widgets/Txt.dart';
@@ -78,10 +79,15 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
         builder: (OnBoardingController controller) {
           return Stack(
             children: [
+              Positioned.fill(
+                child: Image.network(
+                  appData.appGif ?? '',
+                  fit: BoxFit.fitHeight,
+                  errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200),
+                ),
+              ),
               Container(
                 alignment: Alignment.bottomCenter,
-                decoration: BoxDecoration(
-                    image: DecorationImage(image: NetworkImage(appData.appGif!), fit: BoxFit.fitHeight)),
                 child: Container(
                   height: size.height / 1.37,
                   decoration: BoxDecoration(
@@ -134,11 +140,12 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
                                   number: numberController.text,
                                   appSignature: signature, type: 'PIN',
                                 )
-                                    .then((value) {
-                                      if (controller.mobileNumberResponse.otp == '123456')
+                                    .then((MobileNumberResponse? response) {
+                                      if (response == null) return;
+                                      if (response.otp == '123456')
                                       {PreferenceHelper().saveIsMobileVerified(true);
-                                      PreferenceHelper().saveAuthToken(controller.mobileNumberResponse.authToken!);
-                                      PreferenceHelper().saveMobileNumber(controller.mobileNumberResponse.mobile!);
+                                      PreferenceHelper().saveAuthToken(response.authToken!);
+                                      PreferenceHelper().saveMobileNumber(response.mobile!);
                                       Get.offAll(EventScreen());
                                       OkToastMessage.showSuccessOkToast(
                                       "User Logged SuccessFully",
@@ -147,15 +154,15 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
 
                                       }
                                       else {
-                                  if (controller.mobileNumberResponse.mobile == numberController.text) {
+                                  if (response.mobile == numberController.text) {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => OtpScreen(
-                                          otp: controller.status == 201 ? controller.mobileNumberResponse.otp ?? "" : controller.mobileNumberResponse.pin ?? "" ,
-                                          userName: controller.mobileNumberResponse.name ?? "",
-                                          mobileNumber: controller.mobileNumberResponse.mobile ?? "",
-                                          token: controller.mobileNumberResponse.authToken ?? "",
+                                          otp: controller.status == 201 ? response.otp ?? "" : response.pin ?? "" ,
+                                          userName: response.name ?? "",
+                                          mobileNumber: response.mobile ?? "",
+                                          token: response.authToken ?? "",
                                           pageType: controller.status == 201 ? 'OTP' : 'PIN' ,
                                           status : controller.status
                                         ),
@@ -187,12 +194,12 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
                                   appSignature: signature,
                                   type: 'OTP'
                                 )
-                                    .then((value) {
-
-                                  if (controller.mobileNumberResponse.otp == '123456')
+                                    .then((MobileNumberResponse? response) {
+                                  if (response == null) return;
+                                  if (response.otp == '123456')
                                     {PreferenceHelper().saveIsMobileVerified(true);
-                                    PreferenceHelper().saveAuthToken(controller.mobileNumberResponse.authToken!);
-                                    PreferenceHelper().saveMobileNumber(controller.mobileNumberResponse.mobile!);
+                                    PreferenceHelper().saveAuthToken(response.authToken!);
+                                    PreferenceHelper().saveMobileNumber(response.mobile!);
                                     Get.offAll(EventScreen());
                                     OkToastMessage.showSuccessOkToast(
                                       "User Logged SuccessFully",
@@ -201,15 +208,15 @@ class _MobileNumberScreenState extends State<MobileNumberScreen> {
 
                                     }
                                   else {
-                                  if (controller.mobileNumberResponse.mobile == numberController.text) {
+                                  if (response.mobile == numberController.text) {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => OtpScreen(
-                                          otp: controller.mobileNumberResponse.otp ?? "",
-                                          userName: controller.mobileNumberResponse.name ?? "",
-                                          mobileNumber: controller.mobileNumberResponse.mobile ?? "",
-                                          token: controller.mobileNumberResponse.authToken ?? "",
+                                          otp: response.otp ?? "",
+                                          userName: response.name ?? "",
+                                          mobileNumber: response.mobile ?? "",
+                                          token: response.authToken ?? "",
                                           pageType: 'OTP',
                                           status: controller.status,
                                         ),

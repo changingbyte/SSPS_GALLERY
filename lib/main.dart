@@ -23,13 +23,15 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     PreferenceHelper.init();
-    return OKToast(
-      child: GetMaterialApp(
-        scrollBehavior: ScrollGlowRemove(),
-        title: 'The Event Gallery',
-        debugShowCheckedModeBanner: false,
-        navigatorKey: aliceRef.getNavigatorKey(),
-        home: SplashScreen(),
+    return OverlaySupport.global(
+      child: OKToast(
+        child: GetMaterialApp(
+          scrollBehavior: ScrollGlowRemove(),
+          title: 'The Event Gallery',
+          debugShowCheckedModeBanner: false,
+          navigatorKey: aliceRef.getNavigatorKey(),
+          home: SplashScreen(),
+        ),
       ),
     );
   }

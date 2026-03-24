@@ -191,12 +191,14 @@ class _PortfolioPageState extends State<PortfolioPage> {
               controller: _pageController,
               itemCount: bannerImages.length,
               itemBuilder: (context, index) {
-                return Container(
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: NetworkImage(bannerImages[index]),
-                      fit: BoxFit.cover,
-                    ),
+                return Image.network(
+                  bannerImages[index],
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: Colors.grey.shade300,
+                    child: Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
                   ),
                 );
               },
@@ -339,29 +341,39 @@ class PortfolioItem extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8.0),
-          image: DecorationImage(
-            image: NetworkImage(imageUrl),
-            fit: BoxFit.cover,
-          ),
         ),
-        child: Container(
-          alignment: Alignment.bottomLeft,
-          padding: EdgeInsets.all(8.0),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.transparent, Colors.black54],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                color: Colors.grey.shade300,
+                child: Icon(Icons.image_not_supported, color: Colors.grey),
+              ),
             ),
-            borderRadius: BorderRadius.circular(8.0),
-          ),
-          child: Text(
-            type,
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+            Container(
+              alignment: Alignment.bottomLeft,
+              padding: EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.transparent, Colors.black54],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Text(
+                type,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

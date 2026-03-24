@@ -124,11 +124,16 @@ class _OtherScreenState extends State<OtherScreen> {
 
     return Scaffold(
       body: Center(
-        child: Image(
-          image: NetworkImage(widget.imageUrl),
+        child: Image.network(
+          widget.imageUrl,
           fit: BoxFit.cover,
           height: size.height,
           width: size.width,
+          errorBuilder: (_, __, ___) => Container(
+            color: Colors.grey.shade200,
+            height: size.height,
+            width: size.width,
+          ),
         ),
       ),
     );

@@ -18,7 +18,7 @@ class OnBoardingController extends GetxController {
   int status = 0;
 
   RxBool isNextBtnEnabled = false.obs;
-  late MobileNumberResponse mobileNumberResponse;
+  MobileNumberResponse? mobileNumberResponse;
   late AppData appResponse;
   RxBool showError = false.obs;
 
@@ -37,13 +37,15 @@ class OnBoardingController extends GetxController {
   RxString otpAppSignature = RxString("");
   bool isOtpInvalidError = false;
 
-  enterNumberApi({required String number, required String appSignature , required String type, String? pin}) async {
+  /// Returns [MobileNumberResponse] on success (200/201/202), null otherwise.
+  Future<MobileNumberResponse?> enterNumberApi({required String number, required String appSignature , required String type, String? pin}) async {
     try {
       progressDataLoading(true);
-      var jsonPayload = jsonEncode({"Mobile": number, "appString": appSignature, "login_type": type});
+      final normalizedAppString = appSignature.trim().isEmpty ? "SpSSgallery" : appSignature.trim();
+      var jsonPayload = jsonEncode({"Mobile": number, "appString": normalizedAppString, "login_type": type});
 
       if (pin != null) {
-         jsonPayload = jsonEncode({"Mobile": number, "appString": appSignature, "login_type": type,"pin":pin});
+         jsonPayload = jsonEncode({"Mobile": number, "appString": normalizedAppString, "login_type": type,"pin":pin});
       }
 
 
@@ -56,16 +58,18 @@ class OnBoardingController extends GetxController {
       progressDataLoading(false);
       if (response.statusCode == 200 || response.statusCode == 201 || response.statusCode == 202) {
         mobileNumberResponse = MobileNumberResponse.fromJson(json.decode(response.body));
-        status = mobileNumberResponse.pin=='0' ? 201 : response.statusCode;
+        status = mobileNumberResponse?.pin == '0' ? 201 : response.statusCode;
         if (response.statusCode == 202)
           OkToastMessage.showSuccessOkToast(Strings.genratePin,
             position: ToastPosition.bottom,
           );
+        return mobileNumberResponse;
       } else {
         OkToastMessage.showErrorOkToast(
           Strings.somethingWentWrong,
           position: ToastPosition.bottom,
         );
+        return null;
       }
     } catch (e) {
       progressDataLoading(false);
@@ -73,7 +77,7 @@ class OnBoardingController extends GetxController {
         Strings.somethingWentWrong,
         position: ToastPosition.bottom,
       );
-      // print("ERROR  ::  $e");
+      return null;
     }
   }
 
